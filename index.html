@@ -2,8 +2,21 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>墨迹 · Eiunes Hand</title>
-<link rel="icon" href="data:,">
+<title>墨迹 · Eiunes Hand v2.0</title>
+<meta name="theme-color" content="#166554">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="墨迹">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<script>
+if(['http:', 'https:'].includes(location.protocol)){
+ const manifest = document.createElement('link');
+ manifest.rel = 'manifest';
+ manifest.href = './manifest.webmanifest';
+ document.head.append(manifest);
+}
+</script>
+<link rel="icon" href="./icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#243d38;background:#f5f6f2;font:14px/1.6 "Microsoft YaHei",sans-serif;--green:#166554;--edge:#dce3dc}
 header,.row,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -38,13 +51,23 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 #localDraft canvas{width:48px;height:48px;border:1px solid var(--edge);border-radius:6px}
 #localDraft input{width:54px;padding:5px;text-align:center;font:inherit;border:1px solid var(--edge);border-radius:6px}
 #localDraft small{flex:1;overflow-wrap:anywhere}
+.version{font-size:12px;font-weight:400;letter-spacing:0;color:#687d75}
 @media(max-width:910px){main{grid-template-columns:320px minmax(0,1fr);gap:12px;padding:12px}nav{flex-wrap:wrap;padding:10px}#desk{padding:12px}}
 @media(max-width:720px){main{display:flex;flex-direction:column}aside,article{width:100%}article{position:static}header small{display:none}#desk{height:auto;min-height:0}header{padding:12px}.brand{font-size:18px}button,.btn{padding:6px 9px}}
+@media(max-width:720px){
+ header{flex-wrap:wrap;gap:6px}
+ header .row{flex-wrap:wrap}
+ button,.btn,select,summary{min-height:36px}
+ .colors button{width:30px;height:30px;min-height:30px}
+ input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
+ input[type=range]{min-height:32px;margin:0;min-width:0}
+}
+@media(max-width:520px){header .row{width:100%}#print{margin-left:auto}}
 @media print{header,aside,nav,#desk{display:none}main,article{display:block;padding:0;border:none}#prints{display:block!important}#prints img{display:block;width:100%;break-after:page}@page{size:A4;margin:0}}
 </style>
 <header>
-<div class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 21 6 10 15 5 19 9 14 18Z M3 21 10 14 M16 4 19 1 23 5 20 8"/><circle cx="11" cy="13" r="1.6"/></svg>墨迹<small>手写工坊</small></div>
-<div class="row"><small>本地处理 · 无需联网</small><button id="print">打印 / PDF</button><button class="primary" id="save">↓ 导出 PNG</button></div>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 21 6 10 15 5 19 9 14 18Z M3 21 10 14 M16 4 19 1 23 5 20 8"/><circle cx="11" cy="13" r="1.6"/></svg>墨迹<small>手写工坊</small><span class="version">v2.0</span></div>
+<div class="row"><small>本地处理 · 无需联网</small><button class="link" id="install" hidden>安装应用</button><button id="print">打印 / PDF</button><button class="primary" id="save">↓ 导出 PNG</button></div>
 </header>
 <main>
 <aside>
@@ -105,4 +128,35 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 <nav><small id="coverage"></small><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div></nav>
 </article></main><div id="prints" hidden></div>
 <script src="local-style.js"></script><script src="studio.js"></script>
+<script>
+{
+ const installButton = document.getElementById('install');
+ const standalone = matchMedia('(display-mode: standalone)');
+ let installPrompt;
+ function updateInstallButton(){
+  installButton.hidden = standalone.matches || navigator.standalone === true;
+ }
+ updateInstallButton();
+ standalone.addEventListener?.('change', updateInstallButton);
+ window.addEventListener('beforeinstallprompt', event => {
+  event.preventDefault();
+  installPrompt = event;
+ });
+ window.addEventListener('appinstalled', () => {
+  installPrompt = null;
+  installButton.hidden = true;
+ });
+ installButton.onclick = () => {
+  if(installPrompt){
+   installPrompt.prompt();
+   installPrompt = null;
+   return;
+  }
+  alert('请打开在线版。手机在浏览器分享或菜单中选择「添加到主屏幕」。电脑用 Chrome 或 Edge 点击地址栏的安装图标。');
+ };
+ if(['http:', 'https:'].includes(location.protocol) && window.isSecureContext && 'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js');
+ }
+}
+</script>
 </html>
