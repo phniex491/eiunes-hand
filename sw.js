@@ -1,7 +1,7 @@
 const prefix = 'eiunes-hand-v';
-const version = prefix + '2.0.0';
+const version = prefix + '2.1';
 const shell = [
-  './', './index.html', './studio.js', './local-style.js', './manifest.webmanifest',
+  './', './index.html', './parts.js', './studio.js', './local-style.js', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 

@@ -39,7 +39,7 @@ function glyph(ch,r,i){
  const k=choose(i);
  if(forms)return tune(forms[Math.floor(r()*forms.length)],k);
  const src=fontGlyph(ch);
- return tune(localStyle.active?localStyle.adjust(src):src,k)
+ return tune(localStyle.active?localStyle.compose(ch,localStyle.adjust(src)):src,k)
 }
 function fontGlyph(ch){
  if(cache.has(ch))return cache.get(ch);

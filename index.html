@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>墨迹 · Eiunes Hand v2.0</title>
+<title>墨迹 · Eiunes Hand v2.1</title>
 <meta name="theme-color" content="#166554">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -47,6 +47,10 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 #local .row{flex-wrap:wrap}#local input{accent-color:var(--green)}
 #local button:disabled{opacity:.5;cursor:default}
 #localStats{white-space:pre-line;background:#f5f8f4;padding:10px;border-radius:8px;margin:10px 0;font-size:13px}
+#guide{margin:10px 0}#guide summary{cursor:pointer;color:var(--green)}
+#guideList{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#guideList button{padding:4px 0}#guideList small{display:block}
+#guideList .saved{background:#e0f3e9;color:var(--green)}
 #localDraft{max-height:235px;overflow:auto;margin:8px 0}
 #localDraft canvas{width:48px;height:48px;border:1px solid var(--edge);border-radius:6px}
 #localDraft input{width:54px;padding:5px;text-align:center;font:inherit;border:1px solid var(--edge);border-radius:6px}
@@ -66,7 +70,7 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 @media print{header,aside,nav,#desk{display:none}main,article{display:block;padding:0;border:none}#prints{display:block!important}#prints img{display:block;width:100%;break-after:page}@page{size:A4;margin:0}}
 </style>
 <header>
-<div class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 21 6 10 15 5 19 9 14 18Z M3 21 10 14 M16 4 19 1 23 5 20 8"/><circle cx="11" cy="13" r="1.6"/></svg>墨迹<small>手写工坊</small><span class="version">v2.0</span></div>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 21 6 10 15 5 19 9 14 18Z M3 21 10 14 M16 4 19 1 23 5 20 8"/><circle cx="11" cy="13" r="1.6"/></svg>墨迹<small>手写工坊</small><span class="version">v2.1</span></div>
 <div class="row"><small>本地处理 · 无需联网</small><button class="link" id="install" hidden>安装应用</button><button id="print">打印 / PDF</button><button class="primary" id="save">↓ 导出 PNG</button></div>
 </header>
 <main>
@@ -93,13 +97,22 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 <textarea id="transcript" rows="2" placeholder="逐行抄录样本，例如&#10;慢慢走慢慢看"></textarea>
 <label class="control">切字阈值<input type="range" id="threshold" min="10" max="160" value="48"><output>48</output></label>
 <div id="report" class="hint"></div><div id="tiles"></div>
-<div class="row"><button class="primary" id="use" disabled>应用样本</button><button id="remove">移除样本</button></div>
+<div class="row"><button class="primary" id="use" disabled>应用样本</button><button id="guideAdd">加入本地笔迹</button><button id="remove">移除样本</button></div>
 </div>
 <div class="row" style="margin-top:12px"><select id="font" aria-label="补字字体"><option value="KaiTi, 楷体, Kaiti SC, STKaiti, 华文楷体, FangSong, 仿宋, serif">楷体</option><option value="STXingkai, 华文行楷, KaiTi, STKaiti, serif">华文行楷</option><option value="STKaiti, 华文楷体, Kaiti SC, KaiTi, serif">华文楷体</option><option value="FangSong, 仿宋, STFangsong, serif">仿宋</option><option value="serif">系统衬线体</option></select><button class="link" id="loadfont">导入字体</button><input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2"></div>
 </section>
 <section id="local">
 <div class="row"><h2>本地笔迹</h2><label><input type="checkbox" id="localOn" disabled autocomplete="off"> 启用本地风格</label></div>
 <p class="hint">每张一字，浅底深墨。可多选永.png、春.jpg 等，核对文字后分析。仅保存在本机浏览器。</p>
+<details id="guide">
+<summary>引导样本 · <span id="guideCount"></span></summary>
+<p class="hint">点字导入单字图，核对后「分析并保存」。可跳过任意字，也可直接导入其他字。</p>
+<div id="guideList"></div>
+<p class="hint" id="guideMissing" role="status"></p>
+<input type="file" id="guideFile" accept="image/png,image/jpeg,image/webp">
+<button id="guidePhoto">按字单拍照切字</button>
+<p class="hint">每行六字。已有抄录会保留，请按照片改行、删去跳过的字。切好后点「加入本地笔迹」。</p>
+</details>
 <div class="row"><button id="localPick">＋ 导入单字</button><button class="primary" id="localApply" disabled>分析并保存</button></div>
 <input type="file" id="localFiles" multiple accept="image/png,image/jpeg,image/webp">
 <div id="localDraft"></div>
@@ -107,7 +120,7 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 <div class="row"><button class="link" id="localIn">导入档案</button><button class="link" id="localOut" disabled>导出 JSON</button><button class="link" id="localClear">清除本地笔迹</button></div>
 <input type="file" id="localJson" accept=".json">
 <div class="hint" id="localMsg" role="status"></div>
-<small>启用后优先复用本地单字，其余按所选字体和风格参数补全，并非真人逐字书写。样本少或图片不清会影响估计。档案只含参数。</small>
+<small>启用后优先复用本地单字，再尝试拼入样本部件，其余用所选字体按风格补全。并非真人逐字书写。样本少或图片不清会影响估计。档案只含参数。</small>
 </section>
 <section>
 <div class="row"><h2>纸张背景</h2><button class="link" id="upload">上传背景</button><input type="file" id="bgfile" accept="image/*"></div>
@@ -127,7 +140,7 @@ nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:stick
 <div id="desk"><canvas id="paper" width="1654" height="2339"></canvas></div>
 <nav><small id="coverage"></small><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div></nav>
 </article></main><div id="prints" hidden></div>
-<script src="local-style.js"></script><script src="studio.js"></script>
+<script src="parts.js"></script><script src="local-style.js"></script><script src="studio.js"></script>
 <script>
 {
  const installButton = document.getElementById('install');
