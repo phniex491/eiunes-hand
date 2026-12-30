@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨迹 · Eiunes Hand</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#243d38;background:#f5f6f2;font:14px/1.6 "Microsoft YaHei",sans-serif;--green:#166554;--edge:#dce3dc}
+header,.row,nav,.brand{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{background:#fff;padding:15px 4%;border-bottom:1px solid var(--edge)}
+.brand{font-size:21px;font-weight:bold;letter-spacing:2px}.brand small{font-size:13px;letter-spacing:1px;font-weight:400;border-left:1px solid var(--edge);padding-left:14px}
+svg{background:var(--green);border-radius:12px;padding:6px}small,.hint,output{color:#687d75;font-size:12px}
+main{display:grid;grid-template-columns:370px minmax(0,1fr);max-width:1510px;margin:auto;padding:24px 4%;gap:24px;align-items:start}
+section,article{background:white;border:1px solid var(--edge);border-radius:16px;overflow:hidden}
+section{padding:18px 20px;margin-bottom:14px}h2{font-size:15px;margin:0;font-weight:600}
+button,.btn,select,input[type=number]{font:inherit;cursor:pointer;border-radius:8px;border:1px solid #d7e0da;color:inherit;background:white;padding:7px 12px;white-space:nowrap}
+button:hover,.btn:hover,select:hover{background:#edf5f0;border-color:#94b5a7}
+.primary{color:white;background:var(--green);border-color:transparent}.primary:hover{background:#104e41}
+textarea{resize:vertical;width:100%;padding:12px;border:1px solid var(--edge);background:#fbfcfa;border-radius:9px;font:inherit;line-height:1.85;color:inherit;margin:12px 0 0}
+textarea:focus,button:focus-visible{outline:2px solid #82b3a4}input[type=file],[hidden]{display:none!important}
+summary{cursor:pointer;font-weight:bold;font-size:15px}.hint{margin:7px 0 11px}.link{padding:0;border:none;color:var(--green);font-size:13px}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0}.choices button{font-size:12px;padding:5px}
+.choices i{display:block;border-radius:4px;height:34px;background:#fffdf5;margin-bottom:4px;border:1px solid #eee}
+.choices .active{border-color:var(--green);color:var(--green);background:#edf6ef}
+.control{display:grid;grid-template-columns:66px 1fr 46px;gap:8px;align-items:center;margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--green);cursor:pointer}output{text-align:right}
+.colors button{padding:0;width:21px;height:21px;border:2px solid white;border-radius:50%}.colors .active{outline:1px solid #576d65}
+nav{padding:13px 18px;border-bottom:1px solid var(--edge)}article{position:sticky;top:12px}
+#desk{background-color:#e5eae5;background-image:radial-gradient(#c9d3cb .7px,transparent .9px);background-size:14px 14px;padding:26px;overflow:auto;height:calc(100vh - 224px);min-height:420px}
+#paper{display:block;width:min(100%,740px);margin:auto;box-shadow:0 4px 16px #25382d24}
+#tiles{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#tiles canvas{width:42px;height:42px;border:1px solid var(--edge);border-radius:5px}
+#tiles button{padding:1px;display:grid;justify-items:center;font-size:12px}
+#sample{max-width:100%;max-height:170px;display:block;margin:auto}#status{color:#216956}input[type=number]{width:64px;padding:4px}
+#local .row{flex-wrap:wrap}#local input{accent-color:var(--green)}
+#local button:disabled{opacity:.5;cursor:default}
+#localStats{white-space:pre-line;background:#f5f8f4;padding:10px;border-radius:8px;margin:10px 0;font-size:13px}
+#localDraft{max-height:235px;overflow:auto;margin:8px 0}
+#localDraft canvas{width:48px;height:48px;border:1px solid var(--edge);border-radius:6px}
+#localDraft input{width:54px;padding:5px;text-align:center;font:inherit;border:1px solid var(--edge);border-radius:6px}
+#localDraft small{flex:1;overflow-wrap:anywhere}
+@media(max-width:910px){main{grid-template-columns:320px minmax(0,1fr);gap:12px;padding:12px}nav{flex-wrap:wrap;padding:10px}#desk{padding:12px}}
+@media(max-width:720px){main{display:flex;flex-direction:column}aside,article{width:100%}article{position:static}header small{display:none}#desk{height:auto;min-height:0}header{padding:12px}.brand{font-size:18px}button,.btn{padding:6px 9px}}
+@media print{header,aside,nav,#desk{display:none}main,article{display:block;padding:0;border:none}#prints{display:block!important}#prints img{display:block;width:100%;break-after:page}@page{size:A4;margin:0}}
+</style>
+<header>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 21 6 10 15 5 19 9 14 18Z M3 21 10 14 M16 4 19 1 23 5 20 8"/><circle cx="11" cy="13" r="1.6"/></svg>墨迹<small>手写工坊</small></div>
+<div class="row"><small>本地处理 · 无需联网</small><button id="print">打印 / PDF</button><button class="primary" id="save">↓ 导出 PNG</button></div>
+</header>
+<main>
+<aside>
+<section>
+<div class="row"><h2>稿件内容</h2><button class="link" id="clear">清空</button></div>
+<textarea id="content" rows="5" maxlength="20000" placeholder="输入或粘贴想写的文字…">给未来的自己
+
+　　今天的风很轻，窗外的树影落在纸上。提起笔，想给未来的自己写一封信。
+　　愿你一直有时间看云，有心情听雨，也有勇气去做那些想做的事。
+
+　　慢慢走，慢慢看，慢慢成为自己。</textarea>
+<div class="row"><small id="count"></small><small>自动分页</small></div>
+</section>
+<section>
+<div class="row"><h2>样本字库</h2><button class="link" id="toggle">＋ 导入样本</button></div>
+<div class="hint" id="status">本地运行 · 五档笔宽 · 导入后优先使用样本字，其余以所选字体为骨架推演补全。</div>
+<div class="row"><button class="link" id="openbank">打开字库</button><button class="link" hidden id="savebank">保存样本字库</button><input type="file" id="bankfile" accept=".json"></div>
+<div class="row"><button id="resetInk" class="link">清空样本字库</button><button id="example" class="link">载入示例文字</button></div>
+<div id="editor" hidden>
+<p class="hint">用白纸深色笔，横向分行、字间留空。将照片裁到文字附近并摆正，按原图换行输入每行的字和标点。空格不计。</p>
+<input id="photo" type="file" accept="image/*"><button id="choose">选择手写照片</button>
+<canvas id="sample" hidden></canvas>
+<textarea id="transcript" rows="2" placeholder="逐行抄录样本，例如&#10;慢慢走慢慢看"></textarea>
+<label class="control">切字阈值<input type="range" id="threshold" min="10" max="160" value="48"><output>48</output></label>
+<div id="report" class="hint"></div><div id="tiles"></div>
+<div class="row"><button class="primary" id="use" disabled>应用样本</button><button id="remove">移除样本</button></div>
+</div>
+<div class="row" style="margin-top:12px"><select id="font" aria-label="补字字体"><option value="KaiTi, 楷体, Kaiti SC, STKaiti, 华文楷体, FangSong, 仿宋, serif">楷体</option><option value="STXingkai, 华文行楷, KaiTi, STKaiti, serif">华文行楷</option><option value="STKaiti, 华文楷体, Kaiti SC, KaiTi, serif">华文楷体</option><option value="FangSong, 仿宋, STFangsong, serif">仿宋</option><option value="serif">系统衬线体</option></select><button class="link" id="loadfont">导入字体</button><input type="file" id="fontfile" accept=".ttf,.otf,.woff,.woff2"></div>
+</section>
+<section id="local">
+<div class="row"><h2>本地笔迹</h2><label><input type="checkbox" id="localOn" disabled autocomplete="off"> 启用本地风格</label></div>
+<p class="hint">每张一字，浅底深墨。可多选永.png、春.jpg 等，核对文字后分析。仅保存在本机浏览器。</p>
+<div class="row"><button id="localPick">＋ 导入单字</button><button class="primary" id="localApply" disabled>分析并保存</button></div>
+<input type="file" id="localFiles" multiple accept="image/png,image/jpeg,image/webp">
+<div id="localDraft"></div>
+<div id="localStats" hidden></div>
+<div class="row"><button class="link" id="localIn">导入档案</button><button class="link" id="localOut" disabled>导出 JSON</button><button class="link" id="localClear">清除本地笔迹</button></div>
+<input type="file" id="localJson" accept=".json">
+<div class="hint" id="localMsg" role="status"></div>
+<small>启用后优先复用本地单字，其余按所选字体和风格参数补全，并非真人逐字书写。样本少或图片不清会影响估计。档案只含参数。</small>
+</section>
+<section>
+<div class="row"><h2>纸张背景</h2><button class="link" id="upload">上传背景</button><input type="file" id="bgfile" accept="image/*"></div>
+<div class="choices" id="papers"><button class="active"><i style="background:repeating-linear-gradient(#fffdf5 0 8px,#b1c4ce 8px 9px)"></i>横线</button><button><i style="background:linear-gradient(#ebc7bc 1px,transparent 1px),linear-gradient(90deg,#ebc7bc 1px,transparent 1px),#fffdf5;background-size:10px 10px"></i>方格</button><button><i></i>素纸</button><button><i style="background:repeating-conic-gradient(#eee 0 25%,white 0 50%) 0/12px 12px"></i>透明</button></div>
+<div class="row" id="bgopts" hidden><button class="link" id="restore">使用已上传背景</button><select id="fit"><option>铺满裁切</option><option>完整显示</option><option>拉伸</option></select></div>
+</section>
+<section>
+<div class="row"><h2>书写设置</h2><div id="colors" class="row colors"><button class="active" title="墨黑" style="background:#222832"></button><button title="蓝黑" style="background:#183d78"></button><button title="蓝色" style="background:#2549ac"></button><button title="朱红" style="background:#aa3427"></button></div></div>
+<div style="margin-top:14px;border-top:1px solid #dde4df;padding-top:12px">
+<div class="row"><b>全篇笔宽</b><select id="base"><option>细</option><option>偏细</option><option selected>标准</option><option>偏粗</option><option>粗</option></select></div>
+<label><input type="checkbox" id="vary" checked> 逐字轻微变化</label><div id="ratio" class="hint"></div>
+</div><div id="sliders"></div></section>
+<section><details open><summary>写法概率</summary><p class="hint">每个字独立抽取写法。权重自动换算成概率，样本中同字的多种原形等概率选取。</p><div id="weights"></div></details></section>
+</aside>
+<article>
+<nav><div class="row"><h2>手稿预览</h2><small>A4</small></div><div class="row"><button id="shuffle">⟳ 换一版</button><button id="zoom">放大</button></div></nav>
+<div id="desk"><canvas id="paper" width="1654" height="2339"></canvas></div>
+<nav><small id="coverage"></small><div class="row"><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div></nav>
+</article></main><div id="prints" hidden></div>
+<script src="local-style.js"></script><script src="studio.js"></script>
+</html>
